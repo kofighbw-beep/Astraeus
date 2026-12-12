@@ -1098,7 +1098,8 @@ bool Drawer::DrawIsland(float h, float dt, double now) {
 
     D2D1_RECT_F art = Rect(x0, cy - 10, 20, 20); // cover thumbnail, rounded like an app icon
     const float barsW = 22; // mini visualizer on the right, or the expand chevron on hover
-    float tx = art.right + 7, tw = inner - (tx - x0) - barsW - 6;
+    const float btnW = 22; // each media button
+    float tx = art.right + 7, tw = inner - (tx - x0) - barsW - 6 - btnW * 3 - 6;    
     if (still) { // the pill keeps its own small bars: the media page's waveform look is the media page's
         if (cover) {
             canvas->Art(cover.Get(), coverBlur.Get(), art, 5, a);
@@ -1115,6 +1116,15 @@ bool Drawer::DrawIsland(float h, float dt, double now) {
     }
 
     float bx = x0 + inner - barsW;
+    if (still) {
+        float left = bx - 6 - btnW * 3;
+        const int icons[3] = {glyph::Prev, model.track.playing ? glyph::Pause : glyph::Play, glyph::Next};
+        const bool can[3] = {model.track.canPrev, true, model.track.canNext};
+        for (int i = 0; i < 3; ++i) {
+            pillBtn[i] = Rect(left + i * btnW, cy - 12, btnW, 24);
+            canvas->Icon(icons[i], {left + i * btnW + btnW / 2, cy}, 16, t.text.Alpha(can[i] ? a : a * 0.35f), true);
+        }
+    }
     if (islandHot) { // chevron: tap opens the full panel
         if (!still) return false;
         float ccx = bx + barsW / 2;
@@ -1141,6 +1151,8 @@ uint64_t Drawer::PillKey(float h) const {
     if (track) {
         text(model.track.title);
         text(model.track.artist);
+                int btns = (model.track.playing ? 1 : 0) + (model.track.canPrev ? 2 : 0) + (model.track.canNext ? 4 : 0);
+        mix(&btns, sizeof(btns));
     } else { // the clock and date show instead: the minute is part of it
         SYSTEMTIME st;
         GetLocalTime(&st);
