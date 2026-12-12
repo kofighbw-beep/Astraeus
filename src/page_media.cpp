@@ -435,6 +435,25 @@ void MediaTall(PageCtx& p) { // sidebar: big centered art, everything else stack
 
 static void DrawMediaBody(PageCtx& p);
 
+static void NextAppArrow(PageCtx& p) { // a faint arrow at the right edge: the next app playing media
+    Model& m = p.m;
+    const size_t n = m.mediaSources.size();
+    if (n < 2) return;
+    float mid = (p.area.top + p.area.bottom) / 2, right = p.area.right - 6;
+    D2D1_RECT_F box = Rect(right - 28, mid - 22, 28, 44);
+    Ui::Hit hit = p.ui.Button(Ui::Id("md.nextapp"), box);
+    Canvas& c = p.ui.C();
+    Color ink = p.media.text.Alpha(hit.hover ? 0.9f : 0.35f);
+    float x = box.left + 14;
+    c.Line({x - 3, mid - 7}, {x + 4, mid}, ink, 2);
+    c.Line({x + 4, mid}, {x - 3, mid + 7}, ink, 2);
+    if (!hit.clicked) return;
+    size_t now = 0;
+    for (size_t i = 0; i < n; ++i)
+        if (m.mediaSources[i].followed) now = i;
+    const sys::MediaSource& next = m.mediaSources[(now + 1) % n];
+    m.media.Follow(next.app == L"Spotify" ? std::wstring() : next.id); // back on Spotify: the default again
+}
 void DrawMedia(PageCtx& p) {
     Ui& ui = p.ui;
     if (ui.Blocked() || menuVisit != p.m.pageVisit) menuOpen = false; // a sheet over the page, or left and come back
@@ -442,6 +461,7 @@ void DrawMedia(PageCtx& p) {
     bool menu = menuOpen;
     if (menu) ui.Block(true); // while it's up the page under it takes no clicks
     DrawMediaBody(p);
+        NextAppArrow(p);
     if (menu) {
         ui.Block(false);
         SourceMenu(p);
