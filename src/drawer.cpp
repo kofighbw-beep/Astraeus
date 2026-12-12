@@ -1153,6 +1153,13 @@ LRESULT Drawer::Handle(UINT msg, WPARAM wp, LPARAM lp) {
                 if (page != Model::kPgTools && model.HasPage(Model::kPgTools)) prevPage = page, page = Model::kPgTools, pageT = 1, pageAuto = true;
                 pageSet = true;
             }
+                        if (island && !Side() && model.pillMusic && model.hasTrack && !model.track.title.empty()) { // the pill's media buttons
+                D2D1_POINT_2F q = ToDip(lp);
+                q.x -= (winW - Span()) / 2;
+                if (Inside(pillBtn[0], q)) { if (model.track.canPrev) model.media.Previous(); return 0; }
+                if (Inside(pillBtn[1], q)) { model.media.TogglePlay(); return 0; }
+                if (Inside(pillBtn[2], q)) { if (model.track.canNext) model.media.Next(); return 0; }
+            }
             Open();
             return 0;
         }
