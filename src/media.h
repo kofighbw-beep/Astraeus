@@ -49,6 +49,7 @@ public:
     void Seek(double fraction); // fraction of duration, 0..1
     void ToggleShuffle();
     void CycleRepeat();
+    void Like(); // the spotify app only: its own like shortcut, pressed for you
 private:
     struct Impl;
     std::unique_ptr<Impl> impl; // pimpl keeps winrt headers out

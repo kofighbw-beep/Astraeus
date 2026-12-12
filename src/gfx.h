@@ -137,6 +137,11 @@ private:
 };
 
 inline D2D1_RECT_F Rect(float x, float y, float w, float h) { return {x, y, x + w, y + h}; }
+inline void Heart(Canvas& c, D2D1_POINT_2F m, float s, Color col) { // drawn by hand: the icon fonts carry no heart. s = its width
+    const float k = s / 16;
+    const D2D1_POINT_2F p[] = {{0, 6}, {-6, 0}, {-8, -3}, {-6, -6}, {-3, -6.5f}, {0, -3.5f}, {3, -6.5f}, {6, -6}, {8, -3}, {6, 0}, {0, 6}};
+    for (int i = 0; i < 10; ++i) c.Line({m.x + p[i].x * k, m.y + p[i].y * k}, {m.x + p[i + 1].x * k, m.y + p[i + 1].y * k}, col, 1.6f);
+}
 inline D2D1_RECT_F Inset(const D2D1_RECT_F& r, float dx, float dy) { return {r.left + dx, r.top + dy, r.right - dx, r.bottom - dy}; }
 inline bool Inside(const D2D1_RECT_F& r, D2D1_POINT_2F p) { return p.x >= r.left && p.x < r.right && p.y >= r.top && p.y < r.bottom; } // half-open, adjacent rects never both hit
 inline float Width(const D2D1_RECT_F& r) { return r.right - r.left; }

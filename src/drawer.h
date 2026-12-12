@@ -410,9 +410,9 @@ private:
     static constexpr ULONGLONG kDrinkShowMs = 120000; // a water reminder nobody answers goes up after two minutes
     static constexpr int kDrinkSnoozeSec = 10 * 60;
     float AlarmSpan() const { return Side() ? (std::min)(Span(), kAlarmSideSpan) : (std::min)(Span(), kAlarmW); }
-    static constexpr float kIslandH = 34, kIslandW = 380; // island pill size in dips, width includes the shoulders
+    static constexpr float kIslandH = 34, kIslandW = 460; // island pill size in dips, width includes the shoulders
     static constexpr float kIslandSide = 240; // on a side edge the song runs along the pill like a book spine
-        D2D1_RECT_F pillBtn[4] = {}; // previous, play/pause, next, next app on the pill
+        D2D1_RECT_F pillBtn[7] = {}; // on the pill: previous, play/pause, next, next app, shuffle, repeat, like
 bool islandHot = false; // mouse over the island: show the expand hint
     bool stayWasAlways = false; // the island was set to always last second, to notice it being switched off
     float islandBars[4] = {}; // mini visualizer levels, eased per frame

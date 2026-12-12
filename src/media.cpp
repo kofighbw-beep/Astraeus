@@ -1067,6 +1067,53 @@ void Media::RefreshSources() {
     Poke(impl->s);
 }
 
+static BOOL CALLBACK FindSpotify(HWND w, LPARAM out) {
+    if (!IsWindowVisible(w) || GetWindow(w, GW_OWNER) || !GetWindowTextLengthW(w)) return TRUE;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(w, &pid);
+    HANDLE proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!proc) return TRUE;
+    wchar_t path[MAX_PATH] = {};
+    DWORD len = MAX_PATH;
+    const BOOL got = QueryFullProcessImageNameW(proc, 0, path, &len);
+    CloseHandle(proc);
+    if (!got) return TRUE;
+    const wchar_t* slash = wcsrchr(path, L'\\');
+    if (_wcsicmp(slash ? slash + 1 : path, L"Spotify.exe") != 0) return TRUE;
+    *reinterpret_cast<HWND*>(out) = w;
+    return FALSE;
+}
+
+static DWORD WINAPI PressLike(void*) { // spotify takes alt+shift+b only while focused: go there, press, come back
+    HWND spot = nullptr;
+    EnumWindows(FindSpotify, reinterpret_cast<LPARAM>(&spot));
+    if (!spot) return 0; // closed, or hidden in the tray
+    const HWND was = GetForegroundWindow();
+    const bool small = IsIconic(spot) != FALSE;
+    if (small) ShowWindow(spot, SW_RESTORE);
+    SetForegroundWindow(spot);
+    Sleep(200);
+    if (GetForegroundWindow() == spot) { // never type into anything else
+        const WORD keys[] = {VK_MENU, VK_SHIFT, 'B', 'B', VK_SHIFT, VK_MENU};
+        INPUT in[6] = {};
+        for (int i = 0; i < 6; ++i) {
+            in[i].type = INPUT_KEYBOARD;
+            in[i].ki.wVk = keys[i];
+            in[i].ki.wScan = static_cast<WORD>(MapVirtualKeyW(keys[i], MAPVK_VK_TO_VSC));
+            in[i].ki.dwFlags = i >= 3 ? KEYEVENTF_KEYUP : 0;
+        }
+        SendInput(6, in, sizeof(INPUT));
+        Sleep(200);
+    }
+    if (small) ShowWindow(spot, SW_MINIMIZE);
+    if (was && was != spot) SetForegroundWindow(was);
+    return 0;
+}
+
+void Media::Like() {
+    if (HANDLE t = CreateThread(nullptr, 0, PressLike, nullptr, 0, nullptr)) CloseHandle(t);
+}
+
 void Media::TogglePlay() { if (impl && impl->s) try { RunCmd(impl->s, Cmd::TogglePlay, 0); } catch (...) {} } // swallow: ui must not throw
 void Media::Next() { if (impl && impl->s) try { RunCmd(impl->s, Cmd::Next, 0); } catch (...) {} }
 void Media::Previous() { if (impl && impl->s) try { RunCmd(impl->s, Cmd::Previous, 0); } catch (...) {} }

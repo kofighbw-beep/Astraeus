@@ -782,7 +782,7 @@ void Stage::Player(float show, float lyr) { // the cover big on the left and the
     float ck = mix(tk0, tk1 * 0.8f), ccx = mix(tx0 + colW0 / 2, lcx1), y = mix(waveY0 + 76 * tk0, lWaveY1 + 66 * tk1);
     D2D1_RECT_F block = {mix(tx0, lcx1 - lw1 / 2), mix(ty0, lty1), mix(tx0 + colW0, lcx1 + lw1 / 2), y + 42 * ck};
     partText = {grows.x + (block.left - grows.x) * zoom, grows.y + (block.top - grows.y) * zoom, grows.x + (block.right - grows.x) * zoom, grows.y + (block.bottom - grows.y) * zoom};
-    D2D1_RECT_F row = {ccx - 270 * ck, y - 50 * ck, ccx + 270 * ck, y + 50 * ck};
+    D2D1_RECT_F row = {ccx - 300 * ck, y - 50 * ck, ccx + 300 * ck, y + 50 * ck};
     const Theme ctl = theme::Lift(look); // the play button leans toward the ink, so it stands clear of the light behind it
     if (alpha > 0.01f) { // hidden: not drawn at all
         bool layer = alpha < 0.999f;
@@ -799,6 +799,12 @@ void Stage::Player(float show, float lyr) { // the cover big on the left and the
             float sOn = ui.Smooth(Ui::Id("st.shuffle", 7), has && tr.shuffle ? 1.0f : 0, 14), rOn = ui.Smooth(Ui::Id("st.repeat", 7), has && tr.repeat != 0 ? 1.0f : 0, 14);
             if (sOn > 0.01f) c.Dot({shuf.x, shuf.y + 22 * ck}, 2.8f * ck * sOn, ctl.accent.Alpha(sOn)); // on: a dot under it, not just a color change
             if (rOn > 0.01f) c.Dot({rep.x, rep.y + 22 * ck}, 2.8f * ck * rOn, ctl.accent.Alpha(rOn));
+        }
+        if (has && tr.app == L"Spotify") {
+            D2D1_POINT_2F like = {ccx + 262 * ck, y};
+            Ui::Hit hit = ui.Button(Ui::Id("st.like"), Rect(like.x - 24 * ck, like.y - 24 * ck, 48 * ck, 48 * ck));
+            Heart(c, like, 24 * ck, ctl.text.Alpha(hit.hover ? 1.0f : 0.7f));
+            if (hit.clicked) model.media.Like();
         }
         if (layer) ctx->PopLayer();
     }

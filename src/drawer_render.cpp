@@ -1092,9 +1092,14 @@ bool Drawer::DrawIsland(float h, float dt, double now) {
             canvas->Image(coverBlur.Get(), all, 0, 0.85f * a);
             canvas->Fill(all, 0, t.bg.Alpha(0.45f * a)); // keeps the words readable over bright art
         }
-        for (int i = 0; bars && model.vizOn && i < 48; ++i) {
-            float v = islandBars[i % 4] * (0.6f + 0.4f * std::sin((float)now * 4.0f + i * 0.55f));
-            if (v > 0.02f) canvas->Fill(Rect(x0 + i * inner / 48, h - 2 - 15 * v, inner / 48 - 2, 15 * v), 1.5f, mt.accentHi.Alpha(0.38f * a));
+        if (bars && model.vizOn) { // soft, dark swells along the bottom, and a glow that pulses with the whole sound
+            const Color deep = mt.accent.Mix(Color{0, 0, 0, 1}, 0.35f);
+            float beat = (islandBars[0] + islandBars[1] + islandBars[2] + islandBars[3]) / 4;
+            if (beat > 0.02f) canvas->Glow({cx, h}, kIslandW * 0.5f, h * (0.5f + 0.4f * beat), deep.Alpha((std::min)(0.7f, 0.2f + beat) * a));
+            for (int i = 0; i < 12; ++i) {
+                float v = islandBars[i % 4] * (0.6f + 0.4f * std::sin((float)now * 3.0f + i * 0.9f));
+                if (v > 0.02f) canvas->Glow({x0 + (i + 0.5f) * inner / 12, h - 1}, inner / 10, 3 + 8 * v, deep.Alpha((0.4f + 0.4f * v) * a));
+            }
         }
         canvas->Target()->PopLayer();
     }
@@ -1113,7 +1118,7 @@ bool Drawer::DrawIsland(float h, float dt, double now) {
     D2D1_RECT_F art = Rect(x0, cy - 10, 20, 20); // cover thumbnail, rounded like an app icon
     const float barsW = 22; // mini visualizer on the right, or the expand chevron on hover
     const float btnW = 22; // each media button
-    float tx = art.right + 7, tw = inner - (tx - x0) - barsW - 6 - btnW * 3 - 6;    
+    float tx = art.right + 7, tw = inner - (tx - x0) - barsW - 6 - btnW * 6 - 6;    
     if (still) { // the pill keeps its own small bars: the media page's waveform look is the media page's
         if (cover) {
             canvas->Art(cover.Get(), coverBlur.Get(), art, 5, a);
@@ -1131,13 +1136,23 @@ bool Drawer::DrawIsland(float h, float dt, double now) {
 
     float bx = x0 + inner - barsW;
     if (still) {
-        float left = bx - 6 - btnW * 3;
-        const int icons[3] = {glyph::Prev, model.track.playing ? glyph::Pause : glyph::Play, glyph::Next};
-        const bool can[3] = {model.track.canPrev, true, model.track.canNext};
-        for (int i = 0; i < 3; ++i) {
-            pillBtn[i] = Rect(left + i * btnW, cy - 12, btnW, 24);
-            canvas->Icon(icons[i], {left + i * btnW + btnW / 2, cy}, 16, t.text.Alpha(can[i] ? a : a * 0.35f), true);
-        }
+        const sys::Track& tr = model.track;
+        float left = bx - 6 - btnW * 6;
+        auto slot = [&](int n, int which) { // the n-th button from the left; returns its centre
+            pillBtn[which] = Rect(left + n * btnW, cy - 12, btnW, 24);
+            return D2D1_POINT_2F{left + n * btnW + btnW / 2, cy};
+        };
+        auto icon = [&](int n, int which, int g, bool can, bool on) {
+            D2D1_POINT_2F m = slot(n, which);
+            canvas->Icon(g, m, 16, (on ? mt.accentHi : t.text).Alpha(can ? a : a * 0.35f), true);
+            if (on) canvas->Dot({m.x, m.y + 11}, 1.8f, mt.accentHi.Alpha(a));
+        };
+        icon(0, 4, glyph::Shuffle, tr.canShuf, tr.shuffle);
+        icon(1, 0, glyph::Prev, tr.canPrev, false);
+        icon(2, 1, tr.playing ? glyph::Pause : glyph::Play, true, false);
+        icon(3, 2, glyph::Next, tr.canNext, false);
+        icon(4, 5, tr.repeat == 1 ? glyph::RepeatOne : glyph::Repeat, tr.canRep, tr.repeat != 0);
+        Heart(*canvas, slot(5, 6), 13, t.text.Alpha(tr.app == L"Spotify" ? a : a * 0.35f));
     }
     pillBtn[3] = {};
     if (model.mediaSources.size() > 1) { // more than one app has media: a faint arrow steps between them
@@ -1162,7 +1177,7 @@ uint64_t Drawer::PillKey(float h) const {
     if (track) {
         text(model.track.title);
         text(model.track.artist);
-                int btns = (model.track.playing ? 1 : 0) + (model.track.canPrev ? 2 : 0) + (model.track.canNext ? 4 : 0) + (model.mediaSources.size() > 1 ? 8 : 0);
+                int btns = (model.track.playing ? 1 : 0) + (model.track.canPrev ? 2 : 0) + (model.track.canNext ? 4 : 0) + (model.mediaSources.size() > 1 ? 8 : 0) + (model.track.shuffle ? 16 : 0) + (model.track.canShuf ? 32 : 0) + (model.track.canRep ? 64 : 0) + (model.track.app == L"Spotify" ? 128 : 0) + 256 * model.track.repeat;
         mix(&btns, sizeof(btns));
     } else { // the clock and date show instead: the minute is part of it
         SYSTEMTIME st;

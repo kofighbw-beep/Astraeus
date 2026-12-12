@@ -378,7 +378,7 @@ void Stage::VinylPlayer(float show) {
     }
     // the buttons: a part of their own, under the song's resting place, moved and sized apart from it
     float bk = k * s.ctlS, ck = bk * 0.85f, bx = baseX + s.ctlX * W, sy = atY + S0 / 2 + (kSongGap + kCtlGap) * k + s.ctlY * H, y = sy + 66 * bk;
-    float sw = (std::min)(W * 0.36f, 600 * k) * s.ctlS * (1 - cl) + W * kClassicW * 0.84f * s.ctlS * cl, half = (std::max)(sw / 2, 230 * ck);
+    float sw = (std::min)(W * 0.36f, 600 * k) * s.ctlS * (1 - cl) + W * kClassicW * 0.84f * s.ctlS * cl, half = (std::max)(sw / 2, 290 * ck);
     partCtl = {bx - half, sy - 18 * bk, bx + half, y + 42 * ck};
     float a = show * ctl;
     if (a <= 0.01f) return; // off, or hidden at rest
@@ -390,6 +390,12 @@ void Stage::VinylPlayer(float show) {
     if (w::IconBtn(ui, ctlTheme, Ui::Id("st.v.prev"), {bx - 100 * ck, y}, 60 * ck, glyph::Prev, 38 * ck, has && tr.canPrev)) model.media.Previous();
     if (w::PlayBtn(ui, ctlTheme, Ui::Id("st.v.play"), {bx, y}, 84 * ck, has && tr.playing, has)) model.media.TogglePlay();
     if (w::IconBtn(ui, ctlTheme, Ui::Id("st.v.next"), {bx + 100 * ck, y}, 60 * ck, glyph::Next, 38 * ck, has && tr.canNext)) model.media.Next();
+    if (has && tr.app == L"Spotify") {
+        D2D1_POINT_2F like = {bx + 262 * ck, y};
+        Ui::Hit hit = ui.Button(Ui::Id("st.v.like"), Rect(like.x - 24 * ck, like.y - 24 * ck, 48 * ck, 48 * ck));
+        Heart(c, like, 24 * ck, ctlTheme.text.Alpha(hit.hover ? 1.0f : 0.7f));
+        if (hit.clicked) model.media.Like();
+    }
     if (s.extrasOn > 0.5f) {
         D2D1_POINT_2F shuf = {bx - 196 * ck, y}, rep = {bx + 196 * ck, y};
         if (w::IconBtn(ui, ctlTheme, Ui::Id("st.v.shuffle"), shuf, 48 * ck, glyph::Shuffle, 26 * ck, has && tr.canShuf, has && tr.shuffle)) model.media.ToggleShuffle();

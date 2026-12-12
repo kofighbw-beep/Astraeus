@@ -333,6 +333,12 @@ void Controls(PageCtx& p, float cx, float cy, float k) { // shuffle, previous, p
     if (w::IconBtn(ui, ct, Ui::Id("md.repeat"), {cx + s1, cy}, 40 * k, has && tr.repeat == 1 ? glyph::RepeatOne : glyph::Repeat, 22 * k, has && tr.canRep,
                    has && tr.repeat != 0))
         p.m.media.CycleRepeat();
+    if (has && tr.app == L"Spotify") {
+        D2D1_POINT_2F like = {cx + s1 + 46 * k, cy};
+        Ui::Hit hit = ui.Button(Ui::Id("md.like"), Rect(like.x - 18 * k, like.y - 18 * k, 36 * k, 36 * k));
+        Heart(ui.C(), like, 20 * k, ct.text.Alpha(hit.hover ? 1.0f : 0.7f));
+        if (hit.clicked) p.m.media.Like();
+    }
     OnDot(p, "md.shuffle", {cx - s1, cy}, has && tr.shuffle);
     OnDot(p, "md.repeat", {cx + s1, cy}, has && tr.repeat != 0);
 }
@@ -427,6 +433,12 @@ void MediaTall(PageCtx& p) { // sidebar: big centered art, everything else stack
     if (w::IconBtn(ui, ct, Ui::Id("md.repeat"), {cx + 132, cy}, 40, has && tr.repeat == 1 ? glyph::RepeatOne : glyph::Repeat, 22, has && tr.canRep,
                    has && tr.repeat != 0))
         p.m.media.CycleRepeat();
+    if (has && tr.app == L"Spotify") {
+        D2D1_POINT_2F like = {cx + 178, cy};
+        Ui::Hit hit = ui.Button(Ui::Id("md.like"), Rect(like.x - 18, like.y - 18, 36, 36));
+        Heart(ui.C(), like, 20, ct.text.Alpha(hit.hover ? 1.0f : 0.7f));
+        if (hit.clicked) p.m.media.Like();
+    }
     OnDot(p, "md.shuffle", {cx - 132, cy}, has && tr.shuffle);
     OnDot(p, "md.repeat", {cx + 132, cy}, has && tr.repeat != 0);
     D2D1_RECT_F lr = {r.left + kLyrInset, cy + 44, r.right - kLyrInset, r.bottom - kLyrInset}; // the room under the controls
@@ -531,6 +543,12 @@ static void DrawMediaBody(PageCtx& p) {
     if (w::IconBtn(ui, ct, Ui::Id("md.repeat"), {cx + 132, cy}, 40, has && tr.repeat == 1 ? glyph::RepeatOne : glyph::Repeat, 22,
                       has && tr.canRep, repeating))
         p.m.media.CycleRepeat();
+    if (has && tr.app == L"Spotify") {
+        D2D1_POINT_2F like = {cx + 178, cy};
+        Ui::Hit hit = ui.Button(Ui::Id("md.like"), Rect(like.x - 18, like.y - 18, 36, 36));
+        Heart(ui.C(), like, 20, ct.text.Alpha(hit.hover ? 1.0f : 0.7f));
+        if (hit.clicked) p.m.media.Like();
+    }
     OnDot(p, "md.shuffle", {cx - 132, cy}, has && tr.shuffle);
     OnDot(p, "md.repeat", {cx + 132, cy}, has && tr.repeat != 0);
 }
