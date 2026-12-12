@@ -412,7 +412,7 @@ private:
     float AlarmSpan() const { return Side() ? (std::min)(Span(), kAlarmSideSpan) : (std::min)(Span(), kAlarmW); }
     static constexpr float kIslandH = 34, kIslandW = 380; // island pill size in dips, width includes the shoulders
     static constexpr float kIslandSide = 240; // on a side edge the song runs along the pill like a book spine
-        D2D1_RECT_F pillBtn[3] = {}; // previous, play/pause, next on the pill
+        D2D1_RECT_F pillBtn[4] = {}; // previous, play/pause, next, next app on the pill
 bool islandHot = false; // mouse over the island: show the expand hint
     bool stayWasAlways = false; // the island was set to always last second, to notice it being switched off
     float islandBars[4] = {}; // mini visualizer levels, eased per frame

@@ -1084,6 +1084,20 @@ bool Drawer::DrawIsland(float h, float dt, double now) {
     float cx = W / 2;
 
     float hw = islandHot ? 26.0f : 16.0f; // handle bar: the "pull me down" hint, wider and brighter on hover
+    if (music) { // behind everything, cut to the pill's shape: the blurred album art, then a wave that follows the sound
+        ComPtr<ID2D1Geometry> shape = Shape(h, kIslandW);
+        canvas->Target()->PushLayer(D2D1::LayerParameters(D2D1::InfiniteRect(), shape.Get()), nullptr);
+        if (still && coverBlur) {
+            D2D1_RECT_F all = Rect(cx - kIslandW / 2, 0, kIslandW, h);
+            canvas->Image(coverBlur.Get(), all, 0, 0.85f * a);
+            canvas->Fill(all, 0, t.bg.Alpha(0.45f * a)); // keeps the words readable over bright art
+        }
+        for (int i = 0; bars && model.vizOn && i < 48; ++i) {
+            float v = islandBars[i % 4] * (0.6f + 0.4f * std::sin((float)now * 4.0f + i * 0.55f));
+            if (v > 0.02f) canvas->Fill(Rect(x0 + i * inner / 48, h - 2 - 15 * v, inner / 48 - 2, 15 * v), 1.5f, mt.accentHi.Alpha(0.38f * a));
+        }
+        canvas->Target()->PopLayer();
+    }
     if (still) canvas->Line({cx - hw / 2, h - 3.5f}, {cx + hw / 2, h - 3.5f}, t.text.Alpha((islandHot ? 0.75f : 0.30f) * a), 2.5f);
     if (still && model.inusePill && !inuseWas.empty()) { // an app has the camera (green) or only the mic (orange): a dot in the corner while it lasts
         constexpr float kDotR = 3, kDotIn = 9, kDotUp = 8;
@@ -1125,17 +1139,14 @@ bool Drawer::DrawIsland(float h, float dt, double now) {
             canvas->Icon(icons[i], {left + i * btnW + btnW / 2, cy}, 16, t.text.Alpha(can[i] ? a : a * 0.35f), true);
         }
     }
-    if (islandHot) { // chevron: tap opens the full panel
-        if (!still) return false;
-        float ccx = bx + barsW / 2;
-        Color ink = mt.accentHi.Alpha(a);
-        canvas->Line({ccx - 6, cy - 3}, {ccx, cy + 3}, ink, 2);
-        canvas->Line({ccx, cy + 3}, {ccx + 6, cy - 3}, ink, 2);
-        return false;
-    }
-    for (int i = 0; bars && model.vizOn && i < 4; ++i) {
-        float v = islandBars[i], bh = 3 + 11 * v;
-        canvas->Fill(Rect(bx + i * 6, cy - bh / 2, 3.5f, bh), 1.75f, mt.accent.Mix(mt.accentHi, v).Alpha(a));
+    pillBtn[3] = {};
+    if (model.mediaSources.size() > 1) { // more than one app has media: a faint arrow steps between them
+        pillBtn[3] = Rect(bx, cy - 12, barsW, 24);
+        float ax = bx + barsW / 2;
+        if (still) {
+            canvas->Line({ax - 2, cy - 5}, {ax + 3, cy}, t.text.Alpha(0.6f * a), 2);
+            canvas->Line({ax + 3, cy}, {ax - 2, cy + 5}, t.text.Alpha(0.6f * a), 2);
+        }
     }
     return moving;
 }
@@ -1151,7 +1162,7 @@ uint64_t Drawer::PillKey(float h) const {
     if (track) {
         text(model.track.title);
         text(model.track.artist);
-                int btns = (model.track.playing ? 1 : 0) + (model.track.canPrev ? 2 : 0) + (model.track.canNext ? 4 : 0);
+                int btns = (model.track.playing ? 1 : 0) + (model.track.canPrev ? 2 : 0) + (model.track.canNext ? 4 : 0) + (model.mediaSources.size() > 1 ? 8 : 0);
         mix(&btns, sizeof(btns));
     } else { // the clock and date show instead: the minute is part of it
         SYSTEMTIME st;

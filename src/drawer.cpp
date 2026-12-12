@@ -1159,6 +1159,15 @@ LRESULT Drawer::Handle(UINT msg, WPARAM wp, LPARAM lp) {
                 if (Inside(pillBtn[0], q)) { if (model.track.canPrev) model.media.Previous(); return 0; }
                 if (Inside(pillBtn[1], q)) { model.media.TogglePlay(); return 0; }
                 if (Inside(pillBtn[2], q)) { if (model.track.canNext) model.media.Next(); return 0; }
+                const size_t n = model.mediaSources.size();
+                if (n > 1 && Inside(pillBtn[3], q)) { // the next app playing media; back on Spotify is the default again
+                    size_t now = 0;
+                    for (size_t i = 0; i < n; ++i)
+                        if (model.mediaSources[i].followed) now = i;
+                    const sys::MediaSource& next = model.mediaSources[(now + 1) % n];
+                    model.media.Follow(next.app == L"Spotify" ? std::wstring() : next.id);
+                    return 0;
+                }
             }
             Open();
             return 0;
