@@ -505,6 +505,9 @@ WF::IAsyncOperation<Session> Survey(MediaP s, Manager mgr) {
         const std::wstring* chosen = nullptr;
         auto pinned = s->pin.empty() ? s->seen.end() : s->seen.find(s->pin);
         auto now_ = s->seen.find(s->selId);
+                if (pinned == s->seen.end()) // nothing picked by hand: Spotify leads while it's open
+            for (auto it = s->seen.begin(); it != s->seen.end(); ++it)
+                if (it->second.app == L"Spotify") pinned = it, s->pin.clear();
         if (pinned != s->seen.end()) {
             chosen = &pinned->first;
         } else {
